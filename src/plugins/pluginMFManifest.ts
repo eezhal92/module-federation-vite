@@ -18,7 +18,7 @@ import {
   processModuleAssets,
   trackAsset,
 } from '../utils/cssModuleHelpers';
-import { resolvePublicPath } from '../utils/publicPath';
+import { resolveManifestPublicPath } from '../utils/publicPath';
 
 // Helper to build share key map with proper context typing
 interface BuildFileToShareKeyMapContext {
@@ -147,7 +147,13 @@ const Manifest = (): Plugin[] => {
         if (_command === 'serve') {
           base = (config.server.origin || '') + config.base;
         }
-        publicPath = resolvePublicPath(mfOptions, base, _originalConfigBase);
+        // Development server needs absolute public path to load manifest correctly, but in build we want it to be relative or auto
+        if (_command === 'serve' && !mfOptions.publicPath?.includes('://')) {
+          const defaultOrigin =
+            config.server?.origin || 'http://localhost:' + (config.server?.port || 5173);
+          base = (config.server.origin || defaultOrigin) + config.base;
+        }
+        publicPath = resolveManifestPublicPath(mfOptions, base, _originalConfigBase); // should be auto
       },
       /**
        * Generates the module federation manifest file
