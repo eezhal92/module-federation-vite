@@ -3,7 +3,7 @@ import { fileURLToPath } from 'url';
 import { Plugin } from 'vite';
 import { mapCodeToCodeWithSourcemap } from '../utils/mapCodeToCodeWithSourcemap';
 import { NormalizedModuleFederationOptions } from '../utils/normalizeModuleFederationOptions';
-import { resolvePublicPath } from '../utils/publicPath';
+import { getManifestPublicPath, getProxyEntryFilePublicPath } from '../utils/publicPath';
 import { generateExposes, generateRemoteEntry, getHostAutoInitPath } from '../virtualModules';
 import { parsePromise } from './pluginModuleParseEnd';
 
@@ -101,9 +101,8 @@ export default function ({
               typeof viteConfig.server?.host === 'string' && viteConfig.server.host !== '0.0.0.0'
                 ? viteConfig.server.host
                 : 'localhost';
-            const publicPath = JSON.stringify(
-              resolvePublicPath(options, viteConfig.base) + options.filename
-            );
+            const publicPath = getManifestPublicPath(viteConfig, options);
+            const inlineFilePath = getProxyEntryFilePublicPath(publicPath, options.filename);
             return `
           if (typeof window !== 'undefined') {
             const origin = (${!options.ignoreOrigin}) ? window.origin : "//${host}:${viteConfig.server?.port}"
